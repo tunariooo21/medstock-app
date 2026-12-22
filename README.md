@@ -7,6 +7,8 @@ təsdiqi, stok tələbləri və bildirişlər.
 - Server (FastAPI): <https://github.com/tunariooo21/medstock-api>
 - Tətbiq (bu repo): <https://github.com/tunariooo21/medstock-app>
 - Canlı API: <https://medstock-api-crkz.onrender.com> (`/docs`, `/admin`, `/health`)
+- Canlı web tətbiq (GitHub Pages): <https://tunariooo21.github.io/medstock-app/>
+- Android APK (son buraxılış): <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
 
 Tətbiq bazaya birbaşa qoşulmur, yalnız HTTPS/JSON API ilə danışır.
 
@@ -43,8 +45,8 @@ flutter pub get
 # Android APK (canlı API ilə)
 flutter build apk --release --dart-define=API_URL=https://medstock-api-crkz.onrender.com
 
-# Web
-flutter build web --release --dart-define=API_URL=https://medstock-api-crkz.onrender.com
+# Web (GitHub Pages üçün alt yol ilə)
+flutter build web --release --base-href=/medstock-app/ --dart-define=API_URL=https://medstock-api-crkz.onrender.com
 
 # İnkişaf üçün işə salma
 flutter run --dart-define=API_URL=http://10.0.2.2:8000
