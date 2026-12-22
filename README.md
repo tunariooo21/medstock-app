@@ -1,1 +1,114 @@
-# medstock-app
+# MedStock — Flutter tətbiqi
+
+Tibbi nümayəndə və menecerlərin istifadə etdiyi mobil + web tətbiq: stok/satış/resept
+baxışı, satış və resept qeydləri, əks qeydlər, aylıq hesabat, qrafiklər, menecerin
+təsdiqi, stok tələbləri və bildirişlər.
+
+- Server (FastAPI): <https://github.com/tunariooo21/medstock-api>
+- Tətbiq (bu repo): <https://github.com/tunariooo21/medstock-app>
+- Canlı API: <https://medstock-api-crkz.onrender.com> (`/docs`, `/admin`, `/health`)
+
+Tətbiq bazaya birbaşa qoşulmur, yalnız HTTPS/JSON API ilə danışır.
+
+## Tələblər
+
+- Flutter stable (sınaqdan keçib: 3.50.0, Dart 3.14.0)
+- Android build üçün: Android SDK + JDK (Android Studio)
+- İşlək MedStock API (yerli və ya Render ünvanında)
+
+## API ünvanı
+
+Server ünvanı bir yerdə — `lib/api_config.dart` faylında bir sətirdədir və
+`--dart-define=API_URL=...` ilə verilir:
+
+```dart
+const String baseUrl = String.fromEnvironment(
+  'API_URL',
+  defaultValue: 'http://127.0.0.1:8000',
+);
+```
+
+| Mühit | Nümunə |
+|---|---|
+| Windows/Web (server eyni kompüterdə) | `flutter run` (default `http://127.0.0.1:8000`) |
+| Android emulator | `--dart-define=API_URL=http://10.0.2.2:8000` |
+| Real telefon (eyni Wi-Fi) | `--dart-define=API_URL=http://192.168.1.10:8000` |
+| Canlı server | `--dart-define=API_URL=https://medstock-api-crkz.onrender.com` |
+
+## Quraşdırma və build
+
+```powershell
+flutter pub get
+
+# Android APK (canlı API ilə)
+flutter build apk --release --dart-define=API_URL=https://medstock-api-crkz.onrender.com
+
+# Web
+flutter build web --release --dart-define=API_URL=https://medstock-api-crkz.onrender.com
+
+# İnkişaf üçün işə salma
+flutter run --dart-define=API_URL=http://10.0.2.2:8000
+```
+
+APK nəticəsi: `build/app/outputs/flutter-apk/app-release.apk`.
+
+> **Windows-da yol problemi:** Layihə yolu `ə` kimi qeyri-ASCII hərf olan qovluqda
+> (`Sənədlər\...`) olarsa Android build dayanır. ASCII yoldan istifadə edin
+> (məs. `C:\Users\<istifadəçi>\MedStock\medstock_app`).
+
+> **İmza açarları və sirlər repoya daxil edilmir.** `*.jks`, `*.keystore`,
+> `key.properties`, `.env*` və `local.properties` `.gitignore`-dadır.
+
+## Yoxlama
+
+```powershell
+flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər
+flutter test      # 24 test: admin_refresh, localization_theme, stock_request
+```
+
+## Dillər (ARB)
+
+- Bütün mətnlər `lib/l10n/` qovluğundadır: `app_az.arb` (mənbə / susmaya görə dil),
+  `app_en.arb`, `app_ru.arb`.
+- Susmaya görə dil həmişə **Azərbaycanca**-dır (`az`); telefonun dili nə olursa olsun
+  tətbiq az dilində açılır. İstifadəçi sonradan Parametrlərdən rus/ingilis seçə bilər.
+- Yeni dil əlavə etmək üçün `lib/l10n/app_<dil>.arb` faylını yaratmaq kifayətdir
+  (mövcud açarların tərcümələri ilə), sonra `Dil` enumuna və `supportedLocales`-ə
+  həmin kodu əlavə edin.
+- ARB fayllarını dəyişdikdən sonra Dart sabitlərini yeniləyin:
+
+```powershell
+dart run tool/arb_gen.dart   # lib/arb_data.g.dart faylını yaradır
+```
+
+- `lib/l10n.dart` sinxron `t('açar')` / `t('Azərbaycanca mətn')`, `ayAdi()`,
+  `L10n.qisaAyAdi()` funksiyalarını saxlayır.
+- Tarix formatı: `gg.aa.iiii` (`27.10.2026`), tarix seçici və rəqəm formatı aktiv
+  dilə uyğundur (`lib/format.dart`, `intl`).
+
+## Struktur (lib/)
+
+| Fayl/qovluq | Nədir |
+|---|---|
+| `main.dart`, `home_shell.dart` | Giriş nöqtəsi (`az` locale default), rol üzrə alt naviqasiya |
+| `api_config.dart`, `api_client.dart`, `format.dart` | API ünvanı, JWT/sorğu emalı, tarix/rəqəm formatı |
+| `app_state.dart` | Dil və qaranlıq rejim vəziyyəti (`SharedPreferences`) |
+| `auth_service.dart`, `login_screen.dart` | Yalnız giriş (qeydiyyat və şifrə bərpası yoxdur) |
+| `l10n.dart`, `l10n/app_*.arb`, `arb_data.g.dart` | Çoxdilli mətnlər (ARB mənbəyi) |
+| `theme/app_theme.dart` | Material 3 tema |
+| `home_screen.dart`, `stock_screen.dart`, `entry_form.dart` | Ana səhifə, stok (bu həftə/bu ay/keçən ay/iki tarix), qeyd forması |
+| `history_screen.dart`, `history_service.dart` | Qeyd tarixçəsi, əks etdirmə (səbəblə), audit, Excel ixracı |
+| `report_screen.dart`, `charts_screen.dart` | Aylıq hesabat + qrafiklər (`fl_chart`) |
+| `workers_screen.dart`, `manager_reports_screen.dart`, `returns_screen.dart`, `prices_screen.dart` | Menecer ekranları |
+| `stock_request_screen.dart`, `stock_request_service.dart`, `notifications_screen.dart` | Stok tələbləri və bildirişlər |
+| `profile_screen.dart`, `edit_profile_screen.dart`, `settings_screen.dart`, `info_screens.dart` | Profil, parametrlər, məlumat ekranları |
+| `*_service.dart`, `*_models.dart` | API çağırışları və JSON modelləri |
+
+## Rollar
+
+- **Nümayəndə**: Ana səhifə · Stok · Hesabat · Profil
+- **Menecer**: Ana səhifə · İşçilər · Hesabatlar · Profil
+- **Admin**: hesabları, regionları, həkimləri, dərmanları və şifrələri yalnız admin
+  yaradır/dəyişir (veb panel: `/admin`).
+
+> İcazə əsasən serverdə yoxlanılır; ekranda düyməni gizlətmək təkbaşına kifayət deyil.
