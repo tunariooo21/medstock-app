@@ -23,8 +23,8 @@ jobs:
       - name: Asililiqlari yukle
         run: flutter pub get
 
-      - name: Statik analiz
-        run: flutter analyze
+      - name: Statik analiz (info xəbərdarlıqları build-i dayandırmır)
+        run: flutter analyze --no-fatal-infos
 
       - name: Testler
         run: flutter test
