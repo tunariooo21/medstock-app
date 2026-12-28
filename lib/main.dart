@@ -4,8 +4,11 @@ import 'theme/app_theme.dart';
 import 'app_state.dart';
 import 'auth_service.dart';
 import 'home_shell.dart';
+import 'internet_veziyyeti.dart';
+import 'l10n.dart';
 import 'login_screen.dart';
 import 'api_client.dart';
+import 'widgets/state_widgets.dart';
 
 import 'package:flutter_localizations/flutter_localizations.dart';
 
@@ -38,7 +41,23 @@ class MedStockApp extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
-              child: child,
+              child: ValueListenableBuilder<bool>(
+                valueListenable: InternetVeziyyeti.oflayn,
+                builder: (context, oflayn, _) => Column(
+                  children: [
+                    if (oflayn) const InternetYoxdurZolagi(),
+                    Expanded(
+                      child: oflayn
+                          ? MediaQuery.removePadding(
+                              context: context,
+                              removeTop: true,
+                              child: child ?? const SizedBox.shrink(),
+                            )
+                          : child ?? const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
           home: KokEkran(),
@@ -86,7 +105,18 @@ class _KokEkranState extends State<KokEkran> {
   @override
   Widget build(BuildContext context) {
     if (_yoxlanir) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return Scaffold(
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircularProgressIndicator(),
+              const SizedBox(height: 12),
+              Text(t('Yüklənir…')),
+            ],
+          ),
+        ),
+      );
     }
     final s = _session;
     if (s == null) {

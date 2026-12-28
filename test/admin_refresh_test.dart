@@ -136,6 +136,24 @@ void main() {
     final from = '$month-01';
     final ayinSonu = DateTime(now.year, now.month, 0).day;
     final to = '$month-${ayinSonu.toString().padLeft(2, '0')}';
+    Map<String, dynamic> point(int id, String ad) => {
+      'id': id,
+      'ad': ad,
+      'novu': 'aptek',
+      'unvan': null,
+      'dermanlar': [
+        {
+          'medicine_id': 1,
+          'ad': 'Point medicine',
+          'sira': 0,
+          'qaliq': 10,
+          'daxilolma': 10,
+          'satilib': 0,
+          'resept': 0,
+          'status': 'normal',
+        },
+      ],
+    };
     final client = MockClient((request) async {
       switch (request.url.path) {
         case '/regions':
@@ -164,7 +182,11 @@ void main() {
             'cari_ay': false,
             'asagi_hedd': 20,
             'cemi': [],
-            'noqteler': [],
+            'noqteler': [
+              if (stage == 0) point(1, 'Old point'),
+              if (stage == 1) point(1, 'Updated point'),
+              if (stage >= 2) point(2, 'New point'),
+            ],
           });
         default:
           throw StateError('Unexpected request: ${request.url.path}');
@@ -205,6 +227,9 @@ void main() {
         medicine().dropdownMenuEntries.map((e) => e.label),
         containsAll(['Updated medicine', 'New medicine']),
       );
+      // N3: admin tərəfindən yenilənən/deaktiv edilən aptek dərhal əks olunur
+      expect(find.text('Updated point'), findsOneWidget);
+      expect(find.text('Old point'), findsNothing);
       expect(queries.last, {
         'region': '2',
         'from': from,
@@ -216,6 +241,9 @@ void main() {
       await tester.pumpAndSettle();
       expect(region().initialSelection, 1);
       expect(medicine().initialSelection, 0);
+      // N3: deaktiv edilən aptek siyahıdan çıxır
+      expect(find.text('Updated point'), findsNothing);
+      expect(find.text('New point'), findsOneWidget);
       expect(queries.last, {'region': '1', 'from': from, 'to': to});
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

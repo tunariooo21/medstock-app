@@ -127,10 +127,16 @@ class _TarixceEkraniState extends State<TarixceEkrani> {
           ),
         );
       }
-    } catch (e) {
+    } on ApiException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.mesaj)));
+      }
+    } catch (_) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${t('Excel faylı hazırlanmadı')}: $e')),
+          SnackBar(content: Text(t('Excel faylı hazırlanmadı'))),
         );
       }
     } finally {
@@ -399,11 +405,11 @@ class _EksPencereState extends State<_EksPencere> {
           _xeta = e.mesaj;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
         setState(() {
           _gonderilir = false;
-          _xeta = '$e';
+          _xeta = t('Məlumat yüklənmədi. Bir az sonra yenidən cəhd et.');
         });
       }
     }
@@ -500,28 +506,15 @@ class _DetayVereq extends StatelessWidget {
           const SizedBox(height: 12),
           Text(t('Dəyişiklik tarixçəsi'), style: tema.titleSmall),
           const SizedBox(height: 4),
-          FutureBuilder<List<AuditQeyd>>(
-            future: TarixceServisi.audit(q),
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: Center(child: CircularProgressIndicator()),
-                );
-              }
-              final auditlar = snap.data ?? [];
-              if (auditlar.isEmpty) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Text(
-                    t('Dəyişiklik edilməyib'),
-                    style: tema.bodySmall?.copyWith(
-                      color: AppTheme.kicik(context),
-                    ),
-                  ),
-                );
-              }
-              return Column(
+          SizedBox(
+            height: 200,
+            child: AsyncGorunus<List<AuditQeyd>>(
+              yukle: () => TarixceServisi.audit(q),
+              bosdur: (l) => l.isEmpty,
+              bosIkon: Icons.history_toggle_off,
+              bosMetn: t('Dəyişiklik edilməyib'),
+              qur: (context, auditlar) => ListView(
+                padding: EdgeInsets.zero,
                 children: [
                   for (final a in auditlar)
                     Builder(
@@ -572,8 +565,8 @@ class _DetayVereq extends StatelessWidget {
                       },
                     ),
                 ],
-              );
-            },
+              ),
+            ),
           ),
         ],
       ),

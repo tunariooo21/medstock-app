@@ -132,7 +132,7 @@ class _QrafiklerEkraniState extends State<QrafiklerEkrani> {
             bosdur: (x) => x.hecNeYoxdur,
             bosIkon: Icons.bar_chart,
             bosMetn: widget.menecer
-                ? t('Bu dövr üçün göndərilmiş hesabat yoxdur')
+                ? t('Bu dövr üçün satış yoxdur')
                 : t('Bu dövr üçün hələ qeyd yoxdur'),
             bosDuymeAdi: widget.menecer ? null : t('Hesabatı doldur'),
             bosDuymeEmeliyyati: widget.menecer ? null : _doldur,
@@ -186,6 +186,7 @@ class _Kartlar extends StatelessWidget {
         ),
         _Kart(
           basliq: t('Ən çox yazan həkimlər'),
+          altYazi: t('Həkimlərin yazdığı resept sayı'),
           child: _HekimlerZolagi(hekimler: x.hekimler, dermanlar: x.dermanlar),
         ),
         _Kart(
@@ -198,7 +199,7 @@ class _Kartlar extends StatelessWidget {
             child: _TekZolaqlar(
               basliq: t('Bütün işçilər'),
               siyahi: x.iscilar!,
-              bosMetn: t('Bu ay göndərilmiş hesabat yoxdur'),
+              bosMetn: t('Bu ay satış yoxdur'),
             ),
           ),
         if (menecer && x.regionlar != null)
@@ -218,8 +219,9 @@ class _Kartlar extends StatelessWidget {
 
 class _Kart extends StatelessWidget {
   final String basliq;
+  final String? altYazi;
   final Widget child;
-  const _Kart({required this.basliq, required this.child});
+  const _Kart({required this.basliq, this.altYazi, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -231,6 +233,15 @@ class _Kart extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(basliq, style: Theme.of(context).textTheme.titleMedium),
+            if (altYazi != null) ...[
+              const SizedBox(height: 2),
+              Text(
+                altYazi!,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: AppTheme.kicik(context),
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             child,
           ],

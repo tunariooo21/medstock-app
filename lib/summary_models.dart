@@ -123,5 +123,8 @@ class Xulase {
   );
 
   bool get hecNeYoxdur =>
-      cemi == 0 && evvelkiCemi == 0 && son6Ay.every((c) => c.cemi == 0);
+      cemi == 0 &&
+      evvelkiCemi == 0 &&
+      hekimler.isEmpty &&
+      son6Ay.every((c) => c.cemi == 0);
 }

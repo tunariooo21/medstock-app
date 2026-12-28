@@ -363,6 +363,14 @@ const Map<String, String> arbAz = <String, String>{
   'month ilə from/to birlikdə verilə bilməz': 'month ilə from/to birlikdə verilə bilməz',
   'Şərh yazmaq tələb olunur': 'Şərh yazmaq tələb olunur',
   'Əks qeydi yenidən əks etdirmək olmaz': 'Əks qeydi yenidən əks etdirmək olmaz',
+  'İnternet bağlantısı yoxdur': 'İnternet bağlantısı yoxdur',
+  'Yüklənir…': 'Yüklənir…',
+  'Server xətası. Bir az sonra yenidən cəhd et.': 'Server xətası. Bir az sonra yenidən cəhd et.',
+  'Sorğu yerinə yetirilmədi': 'Sorğu yerinə yetirilmədi',
+  'Həkimlərin yazdığı resept sayı': 'Həkimlərin yazdığı resept sayı',
+  'Aktiv həkim yoxdur': 'Aktiv həkim yoxdur',
+  'Bu dövr üçün satış yoxdur': 'Bu dövr üçün satış yoxdur',
+  'Bu ay satış yoxdur': 'Bu ay satış yoxdur',
 };
 
 const Map<String, String> arbEn = <String, String>{
@@ -726,6 +734,14 @@ const Map<String, String> arbEn = <String, String>{
   'month ilə from/to birlikdə verilə bilməz': 'month cannot be combined with from/to',
   'Şərh yazmaq tələb olunur': 'A comment is required',
   'Əks qeydi yenidən əks etdirmək olmaz': 'A reversal entry cannot be reversed again',
+  'İnternet bağlantısı yoxdur': 'No internet connection',
+  'Yüklənir…': 'Loading…',
+  'Server xətası. Bir az sonra yenidən cəhd et.': 'Server error. Please try again shortly.',
+  'Sorğu yerinə yetirilmədi': 'Request failed',
+  'Həkimlərin yazdığı resept sayı': 'Number of prescriptions written by doctors',
+  'Aktiv həkim yoxdur': 'No active doctors',
+  'Bu dövr üçün satış yoxdur': 'No sales for this period',
+  'Bu ay satış yoxdur': 'No sales this month',
 };
 
 const Map<String, String> arbRu = <String, String>{
@@ -1089,5 +1105,13 @@ const Map<String, String> arbRu = <String, String>{
   'month ilə from/to birlikdə verilə bilməz': 'month нельзя указывать вместе с from/to',
   'Şərh yazmaq tələb olunur': 'Требуется комментарий',
   'Əks qeydi yenidən əks etdirmək olmaz': 'Обратную запись нельзя сторнировать повторно',
+  'İnternet bağlantısı yoxdur': 'Нет подключения к интернету',
+  'Yüklənir…': 'Загрузка…',
+  'Server xətası. Bir az sonra yenidən cəhd et.': 'Ошибка сервера. Повторите попытку чуть позже.',
+  'Sorğu yerinə yetirilmədi': 'Запрос не выполнен',
+  'Həkimlərin yazdığı resept sayı': 'Количество выписанных врачами рецептов',
+  'Aktiv həkim yoxdur': 'Нет активных врачей',
+  'Bu dövr üçün satış yoxdur': 'За этот период продаж нет',
+  'Bu ay satış yoxdur': 'В этом месяце продаж нет',
 };
 

@@ -42,7 +42,6 @@ class ProfilEkrani extends StatefulWidget {
 
 class _ProfilEkraniState extends State<ProfilEkrani> {
   late Session _session = widget.session;
-  late Future<Map<String, dynamic>> _menecer = StokTalebServisi.secimler();
 
   @override
   void didUpdateWidget(covariant ProfilEkrani oldWidget) {
@@ -62,13 +61,6 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
     if (!mounted) return;
     setState(() => _session = session);
     widget.onSessionChanged?.call(session);
-    if (session.rol != 'representative') return;
-    try {
-      final menecer = await StokTalebServisi.secimler();
-      if (mounted) setState(() => _menecer = Future.value(menecer));
-    } on ApiException {
-      // Menecer siyahısı alınmasa da profil yenilənməsi qüvvədə qalır.
-    }
   }
 
   Future<void> _redakte() async {
@@ -355,72 +347,45 @@ class _ProfilEkraniState extends State<ProfilEkrani> {
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
-            Card(
-              child: FutureBuilder<Map<String, dynamic>>(
-                future: _menecer,
-                builder: (context, snapshot) {
-                  if (snapshot.hasError) {
-                    return Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        children: [
-                          Text(
-                            t(
-                              'Məlumat yüklənmədi. Bir az sonra yenidən cəhd et.',
-                            ),
-                          ),
-                          TextButton(
-                            onPressed: () => setState(() {
-                              _menecer = StokTalebServisi.secimler();
-                            }),
-                            child: Text(t('Yenidən cəhd et')),
-                          ),
-                        ],
+            SizedBox(
+              height: 250,
+              child: Card(
+                clipBehavior: Clip.antiAlias,
+                child: AsyncGorunus<Map<String, dynamic>>(
+                  yukle: StokTalebServisi.secimler,
+                  bosdur: (data) => data['manager_ad'] == null,
+                  bosIkon: Icons.person_off_outlined,
+                  bosMetn: t('menecer_teyin_olunmayib'),
+                  qur: (context, data) => Column(
+                    children: [
+                      _MelumatSati(
+                        ikon: Icons.person_outline,
+                        etiket: t('Ad və soyad'),
+                        deyer: data['manager_ad'] as String,
                       ),
-                    );
-                  }
-                  if (!snapshot.hasData) {
-                    return const Padding(
-                      padding: EdgeInsets.all(24),
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  final data = snapshot.data!;
-                  return data['manager_ad'] == null
-                      ? Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Text(t('menecer_teyin_olunmayib')),
-                        )
-                      : Column(
-                          children: [
-                            _MelumatSati(
-                              ikon: Icons.person_outline,
-                              etiket: t('Ad və soyad'),
-                              deyer: data['manager_ad'] as String,
-                            ),
-                            const Divider(height: 1),
-                            _MelumatSati(
-                              ikon: Icons.mail_outline,
-                              etiket: t('E-poçt'),
-                              deyer: 'manager@example.com',
-                            ),
-                            const Divider(height: 1),
-                            _MelumatSati(
-                              ikon: Icons.phone_outlined,
-                              etiket: t('Telefon'),
-                              deyer: '+994 XX XXX XX XX',
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
-                              child: Text(
-                                t('menecer_elaqe_numune'),
-                                style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: AppTheme.kicik(context)),
-                              ),
-                            ),
-                          ],
-                        );
-                },
+                      const Divider(height: 1),
+                      _MelumatSati(
+                        ikon: Icons.mail_outline,
+                        etiket: t('E-poçt'),
+                        deyer: 'manager@example.com',
+                      ),
+                      const Divider(height: 1),
+                      _MelumatSati(
+                        ikon: Icons.phone_outlined,
+                        etiket: t('Telefon'),
+                        deyer: '+994 XX XXX XX XX',
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                        child: Text(
+                          t('menecer_elaqe_numune'),
+                          style: Theme.of(context).textTheme.bodySmall
+                              ?.copyWith(color: AppTheme.kicik(context)),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
           ],

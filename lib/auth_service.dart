@@ -1,11 +1,13 @@
 import 'l10n.dart' hide ayAdi;
 
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 
 import 'api_config.dart';
+import 'internet_veziyyeti.dart';
 
 class Session {
   final String ad;
@@ -42,12 +44,14 @@ class Session {
 
 class AuthException implements Exception {
   final String mesaj;
-  AuthException(this.mesaj);
+  final bool oflayn;
+  AuthException(this.mesaj, {this.oflayn = false});
 }
 
 class AuthService {
   static const _storage = FlutterSecureStorage();
   static const _tokenKey = 'token';
+  static const _limit = Duration(seconds: 90);
 
   static Future<String?> getToken() => _storage.read(key: _tokenKey);
 
@@ -56,54 +60,70 @@ class AuthService {
     'Content-Type': 'application/json',
   };
 
+  /// Xəta cavabını təmiz, lokal mətnə çevirir (texniki kod göstərilmir).
   static String _xetaMetni(http.Response res, String ehtiyat) {
     try {
       final d = jsonDecode(utf8.decode(res.bodyBytes));
-      if (d is Map && d['detail'] is String) return t(d['detail'] as String);
+      if (res.statusCode < 500 && d is Map && d['detail'] is String) {
+        final detail = d['detail'] as String;
+        if (L10n.bilinir(detail)) return t(detail);
+      }
     } catch (_) {}
+    if (res.statusCode >= 500) {
+      return t('Server xətası. Bir az sonra yenidən cəhd et.');
+    }
     return ehtiyat;
+  }
+
+  static AuthException _aglantiXetasi() {
+    InternetVeziyyeti.qeydEt(true);
+    return AuthException(t('İnternet bağlantısı yoxdur'), oflayn: true);
   }
 
   static Future<Session> _sessiyaAl(String token) async {
     await _storage.write(key: _tokenKey, value: token);
+    final http.Response me;
     try {
-      final me = await http.get(
-        Uri.parse('$baseUrl/me'),
-        headers: _basliqlar(token),
-      );
-      if (me.statusCode == 200) {
-        return Session.fromJson(jsonDecode(utf8.decode(me.bodyBytes)));
-      }
-      if (me.statusCode == 401) {
-        await _storage.delete(key: _tokenKey);
-        throw AuthException(t('Sessiya bitib, yenidən daxil ol'));
-      }
-      throw AuthException('${t('Server xətası')} (${me.statusCode})');
-    } on AuthException {
-      rethrow;
-    } catch (_) {
+      me = await http
+          .get(Uri.parse('$baseUrl/me'), headers: _basliqlar(token))
+          .timeout(_limit);
+    } on TimeoutException {
       throw AuthException(t('Serverlə əlaqə qurulmadı'));
+    } catch (_) {
+      throw _aglantiXetasi();
     }
+    InternetVeziyyeti.qeydEt(false);
+    if (me.statusCode == 200) {
+      return Session.fromJson(jsonDecode(utf8.decode(me.bodyBytes)));
+    }
+    if (me.statusCode == 401) {
+      await _storage.delete(key: _tokenKey);
+      throw AuthException(t('Sessiya bitib, yenidən daxil ol'));
+    }
+    throw AuthException(_xetaMetni(me, t('Sorğu yerinə yetirilmədi')));
   }
 
   static Future<Session> login(String login, String parol) async {
     final http.Response res;
     try {
-      res = await http.post(
-        Uri.parse('$baseUrl/auth/login'),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'login': login, 'parol': parol}),
-      );
-    } catch (_) {
+      res = await http
+          .post(
+            Uri.parse('$baseUrl/auth/login'),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'login': login, 'parol': parol}),
+          )
+          .timeout(_limit);
+    } on TimeoutException {
       throw AuthException(t('Serverlə əlaqə qurulmadı'));
+    } catch (_) {
+      throw _aglantiXetasi();
     }
+    InternetVeziyyeti.qeydEt(false);
     if (res.statusCode == 401) {
       throw AuthException(t('Login və ya şifrə yanlışdır'));
     }
     if (res.statusCode != 200) {
-      throw AuthException(
-        _xetaMetni(res, '${t('Server xətası')} (${res.statusCode})'),
-      );
+      throw AuthException(_xetaMetni(res, t('Sorğu yerinə yetirilmədi')));
     }
     final token = jsonDecode(utf8.decode(res.bodyBytes))['token'] as String;
     return _sessiyaAl(token);
@@ -114,18 +134,21 @@ class AuthService {
     final token = await getToken();
     if (token == null) return null;
     try {
-      final res = await http.get(
-        Uri.parse('$baseUrl/me'),
-        headers: _basliqlar(token),
-      );
+      final res = await http
+          .get(Uri.parse('$baseUrl/me'), headers: _basliqlar(token))
+          .timeout(_limit);
+      InternetVeziyyeti.qeydEt(false);
       if (res.statusCode == 200) {
         return Session.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
       }
       if (res.statusCode == 401) {
         await _storage.delete(key: _tokenKey);
       }
-    } catch (_) {
+    } on TimeoutException {
       // Şəbəkə xətası: token silinmir.
+    } catch (_) {
+      // Şəbəkə xətası: token silinmir, istifadəçi oflayn vəziyyəti görür.
+      InternetVeziyyeti.qeydEt(true);
     }
     return null;
   }
@@ -141,14 +164,23 @@ class AuthService {
     }
     final http.Response res;
     try {
-      res = await http.put(
-        Uri.parse('$baseUrl/me/profile'),
-        headers: _basliqlar(token),
-        body: jsonEncode({'ad': ad, 'telefon': telefon, 'whatsapp': whatsapp}),
-      );
-    } catch (_) {
+      res = await http
+          .put(
+            Uri.parse('$baseUrl/me/profile'),
+            headers: _basliqlar(token),
+            body: jsonEncode({
+              'ad': ad,
+              'telefon': telefon,
+              'whatsapp': whatsapp,
+            }),
+          )
+          .timeout(_limit);
+    } on TimeoutException {
       throw AuthException(t('Serverlə əlaqə qurulmadı'));
+    } catch (_) {
+      throw _aglantiXetasi();
     }
+    InternetVeziyyeti.qeydEt(false);
     if (res.statusCode == 200) {
       return Session.fromJson(jsonDecode(utf8.decode(res.bodyBytes)));
     }

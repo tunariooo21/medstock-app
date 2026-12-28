@@ -157,10 +157,10 @@ class _BildirislerEkraniState extends State<BildirislerEkrani> {
             children: [
               if (items.isEmpty)
                 Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Text(
-                    t('bildiris_yoxdur'),
-                    textAlign: TextAlign.center,
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: BosHal(
+                    ikon: Icons.notifications_none_rounded,
+                    metn: t('bildiris_yoxdur'),
                   ),
                 ),
               for (final b in items)

@@ -107,10 +107,10 @@ class _StokTalebleriEkraniState extends State<StokTalebleriEkrani> {
             ],
             if (list.isEmpty)
               Padding(
-                padding: const EdgeInsets.all(24),
-                child: Text(
-                  t('stok_telebi_yoxdur'),
-                  textAlign: TextAlign.center,
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: BosHal(
+                  ikon: Icons.inventory_2_outlined,
+                  metn: t('stok_telebi_yoxdur'),
                 ),
               ),
             for (final h in list)

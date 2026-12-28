@@ -91,6 +91,9 @@ class _QeydFormuState extends State<_QeydFormu> {
     return DateTime(indi.year, indi.month, indi.day);
   }
 
+  Future<List<Hekim>> _hekimleriYukle() =>
+      EntryServisi.hekimler(widget.regionId);
+
   Future<void> _tarixSec() async {
     final secilen = await showDatePicker(
       context: context,
@@ -258,7 +261,7 @@ class _QeydFormuState extends State<_QeydFormu> {
                   _novu = v.first;
                   _xeta = null;
                   if (_novu == _Novu.resept) {
-                    _hekimler ??= EntryServisi.hekimler(widget.regionId);
+                    _hekimler ??= _hekimleriYukle();
                   }
                 }),
               ),
@@ -324,15 +327,41 @@ class _QeydFormuState extends State<_QeydFormu> {
                 future: _hekimler,
                 builder: (context, snap) {
                   if (snap.connectionState != ConnectionState.done) {
-                    return const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: LinearProgressIndicator(),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 8),
+                      child: Row(
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(t('Yüklənir…')),
+                        ],
+                      ),
                     );
                   }
                   if (snap.hasError) {
-                    return Text(t('hekimler_yuklenmedi'));
+                    return Row(
+                      children: [
+                        Expanded(child: Text(t('hekimler_yuklenmedi'))),
+                        TextButton(
+                          onPressed: () => setState(() {
+                            _hekimler = _hekimleriYukle();
+                          }),
+                          child: Text(t('Yenidən cəhd et')),
+                        ),
+                      ],
+                    );
                   }
                   final hekimler = snap.data ?? [];
+                  if (hekimler.isEmpty) {
+                    return Text(
+                      t('Aktiv həkim yoxdur'),
+                      style: Theme.of(context).textTheme.bodySmall,
+                    );
+                  }
                   return DropdownMenu<int>(
                     initialSelection: _hekimId,
                     label: Text(t('hekim')),

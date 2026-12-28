@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../api_client.dart';
+import '../internet_veziyyeti.dart';
 import '../l10n.dart';
 import '../theme/app_theme.dart';
 
@@ -36,24 +38,85 @@ class _YuklenirSkeletState extends State<YuklenirSkelet>
       ),
       baza,
     );
-    return AnimatedBuilder(
-      animation: _c,
-      builder: (context, _) => ListView.separated(
-        padding: const EdgeInsets.all(16),
-        physics: const NeverScrollableScrollPhysics(),
-        itemCount: widget.say,
-        separatorBuilder: (context, index) => const SizedBox(height: 12),
-        itemBuilder: (context, index) => Container(
-          height: 96,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(20),
-            gradient: LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [baza, isiq, baza],
-              stops: const [0.25, 0.5, 0.75],
-              transform: _SursuyenGradient(_c.value),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          child: Row(
+            children: [
+              const SizedBox(
+                width: 14,
+                height: 14,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              ),
+              const SizedBox(width: 8),
+              Text(t('Yüklənir…'), style: Theme.of(context).textTheme.bodySmall),
+            ],
+          ),
+        ),
+        Expanded(
+          child: AnimatedBuilder(
+            animation: _c,
+            builder: (context, _) => ListView.separated(
+              padding: const EdgeInsets.all(16),
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: widget.say,
+              separatorBuilder: (context, index) => const SizedBox(height: 12),
+              itemBuilder: (context, index) => Container(
+                height: 96,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(20),
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [baza, isiq, baza],
+                    stops: const [0.25, 0.5, 0.75],
+                    transform: _SursuyenGradient(_c.value),
+                  ),
+                ),
+              ),
             ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Qlobal oflayn zolağı: ekranın ən yuxarısında "İnternet bağlantısı yoxdur".
+class InternetYoxdurZolagi extends StatelessWidget {
+  const InternetYoxdurZolagi({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final reng = Theme.of(context).colorScheme.error;
+    return Material(
+      color: reng,
+      child: SafeArea(
+        bottom: false,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.wifi_off_rounded,
+                size: 18,
+                color: Colors.white,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  t('İnternet bağlantısı yoxdur'),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -140,18 +203,20 @@ class BosHal extends StatelessWidget {
 /// Xəta: qısa izah + "Yenidən cəhd et". Texniki xəta mətni göstərilmir.
 class XetaHali extends StatelessWidget {
   final String metn;
+  final IconData ikon;
   final VoidCallback onYeniden;
 
   const XetaHali({
     super.key,
     this.metn = 'Məlumat yüklənmədi. Bir az sonra yenidən cəhd et.',
+    this.ikon = Icons.error_outline_rounded,
     required this.onYeniden,
   });
 
   @override
   Widget build(BuildContext context) {
     return _HalGorunusu(
-      ikon: Icons.wifi_off_rounded,
+      ikon: ikon,
       reng: Theme.of(context).colorScheme.error,
       basliq: metn,
       duymeAdi: 'Yenidən cəhd et',
@@ -326,15 +391,25 @@ class _AsyncGorunusState<T> extends State<AsyncGorunus<T>> {
   bool _yuklenir = false;
   Timer? _timer;
   bool _oyanir = false;
+  bool _oflaynXeta = false;
 
   @override
   void initState() {
     super.initState();
+    InternetVeziyyeti.oflayn.addListener(_internetDeyisdi);
     _basla();
+  }
+
+  void _internetDeyisdi() {
+    // İnternet qayıtdıqda oflayn səbəbindən yaranmış xətanı avtomatik yenilə.
+    if (!InternetVeziyyeti.oflayn.value && _oflaynXeta && mounted) {
+      setState(_basla);
+    }
   }
 
   void _basla() {
     _yuklenir = true;
+    _oflaynXeta = false;
     _timer?.cancel();
     _oyanir = false;
     _timer = Timer(widget.serverOyanirGecikmesi, () {
@@ -354,6 +429,7 @@ class _AsyncGorunusState<T> extends State<AsyncGorunus<T>> {
 
   @override
   void dispose() {
+    InternetVeziyyeti.oflayn.removeListener(_internetDeyisdi);
     _timer?.cancel();
     super.dispose();
   }
@@ -371,7 +447,18 @@ class _AsyncGorunusState<T> extends State<AsyncGorunus<T>> {
           }
           if (_melumat == null) {
             if (snapshot.hasError) {
-              return XetaHali(onYeniden: () => setState(_basla));
+              final xeta = snapshot.error;
+              final oflayn = xeta is ApiException && xeta.oflayn;
+              _oflaynXeta = oflayn;
+              return XetaHali(
+                metn: oflayn
+                    ? 'İnternet bağlantısı yoxdur'
+                    : 'Məlumat yüklənmədi. Bir az sonra yenidən cəhd et.',
+                ikon: oflayn
+                    ? Icons.wifi_off_rounded
+                    : Icons.error_outline_rounded,
+                onYeniden: () => setState(_basla),
+              );
             }
             return Column(
               children: [

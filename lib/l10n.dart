@@ -45,6 +45,11 @@ class L10n {
     return cedvel['qisa_ay_$ay'] ?? arbAz['qisa_ay_$ay'] ?? isoAy;
   }
 
+  /// Açar ARB fayllarında varmı? Naməlum texniki mətni istifadəçiyə
+  /// göstərməmək üçün istifadə olunur.
+  static bool bilinir(String achar) =>
+      arbAz.containsKey(achar) || _azAcarlar.containsKey(achar);
+
   static String deyer(String achar) {
     final dil = _dil();
     final cedvel = _diller[dil] ?? arbAz;
