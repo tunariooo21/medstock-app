@@ -410,5 +410,13 @@
   "from və to tarixləri birlikdə verilməlidir": "Даты from и to должны указываться вместе",
   "month ilə from/to birlikdə verilə bilməz": "month нельзя указывать вместе с from/to",
   "Şərh yazmaq tələb olunur": "Требуется комментарий",
-  "Əks qeydi yenidən əks etdirmək olmaz": "Обратную запись нельзя сторнировать повторно"
+  "Əks qeydi yenidən əks etdirmək olmaz": "Обратную запись нельзя сторнировать повторно",
+  "İnternet bağlantısı yoxdur": "Нет подключения к интернету",
+  "Yüklənir…": "Загрузка…",
+  "Server xətası. Bir az sonra yenidən cəhd et.": "Ошибка сервера. Повторите попытку чуть позже.",
+  "Sorğu yerinə yetirilmədi": "Запрос не выполнен",
+  "Həkimlərin yazdığı resept sayı": "Количество выписанных врачами рецептов",
+  "Aktiv həkim yoxdur": "Нет активных врачей",
+  "Bu dövr üçün satış yoxdur": "За этот период продаж нет",
+  "Bu ay satış yoxdur": "В этом месяце продаж нет"
 }
