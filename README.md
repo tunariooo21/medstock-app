@@ -12,6 +12,14 @@ təsdiqi, stok tələbləri və bildirişlər.
 
 Tətbiq bazaya birbaşa qoşulmur, yalnız HTTPS/JSON API ilə danışır.
 
+## Versiya və uyğunluq
+
+- Cari buraxılış: **tətbiq v1.1.0** (git tag `v1.1.0`; `pubspec.yaml`: `1.1.0+2`)
+- Uyğun server: **API v1.1.0** (git tag `v1.1.0`) — <https://github.com/tunariooo21/medstock-api>
+- **Tətbiq v1.1.0 ↔ API v1.1.0** birlikdə işləyir. Köhnə tətbiq v1.0.0 bu API ilə əsas funksiyalar üzrə işləyir, lakin N3–N5 dəyişikliklərinin tam görünüşü üçün tətbiqi də v1.1.0-a yeniləyin.
+- APK: GitHub Release `v1.1.0` → <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
+- Layihənin ümumi təsviri: <https://github.com/tunariooo21/medstock> (orada yalnız README qalıb)
+
 ## Tələblər
 
 - Flutter stable (sınaqdan keçib: 3.50.0, Dart 3.14.0)
@@ -64,9 +72,22 @@ APK nəticəsi: `build/app/outputs/flutter-apk/app-release.apk`.
 ## Yoxlama
 
 ```powershell
-flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər
-flutter test      # 24 test: admin_refresh, localization_theme, stock_request
+flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər (error yoxdur)
+flutter test      # 31 test: admin_refresh (N3), localization_theme, stock_request, state_n4 (N4)
 ```
+
+Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avtomatik də işləyir.
+
+## Yüklənmə, boşluq, xəta və oflayn hallar (N4)
+
+- `lib/widgets/state_widgets.dart` — `AsyncGorunus`: “Yüklənir…” spinner, 5 saniyədən sonra
+  “Server oyanır, bir az gözləyin…” zolağı, “Boşdur” (`BosHal`), xəta + “Yenidən cəhd et”.
+  Şəbəkə xətasından sonra bağlantı bərpa olunanda məlumat avtomatik yenidən yüklənir.
+- `lib/internet_veziyyeti.dart` — qlobal oflayn siqnalı (`InternetVeziyyeti.oflayn`);
+  `lib/main.dart` onu ekranın ən yuxarısında “İnternet bağlantısı yoxdur” zolağı kimi göstərir.
+- `lib/api_client.dart`, `lib/auth_service.dart` — şəbəkə xətaları oflayn sayılır;
+  5xx, 422 və naməlum texniki xətalar ümumi yerli mətnlə göstərilir (status kodu, stack trace
+  və s. istifadəçiyə çıxmır). Backend `detail` mətni yalnız `L10n.bilinir` siyahısındadırsa göstərilir.
 
 ## Dillər (ARB)
 
@@ -93,14 +114,15 @@ dart run tool/arb_gen.dart   # lib/arb_data.g.dart faylını yaradır
 | Fayl/qovluq | Nədir |
 |---|---|
 | `main.dart`, `home_shell.dart` | Giriş nöqtəsi (`az` locale default), rol üzrə alt naviqasiya |
-| `api_config.dart`, `api_client.dart`, `format.dart` | API ünvanı, JWT/sorğu emalı, tarix/rəqəm formatı |
+| `api_config.dart`, `api_client.dart`, `format.dart`, `internet_veziyyeti.dart` | API ünvanı, JWT/sorğu emalı (oflayn aşkarlanması daxil), tarix/rəqəm formatı |
+| `widgets/state_widgets.dart` | N4: yüklənmə / server oyanır / boşdur / xəta + yenidən cəhd / oflayn zolaq komponentləri |
 | `app_state.dart` | Dil və qaranlıq rejim vəziyyəti (`SharedPreferences`) |
 | `auth_service.dart`, `login_screen.dart` | Yalnız giriş (qeydiyyat və şifrə bərpası yoxdur) |
 | `l10n.dart`, `l10n/app_*.arb`, `arb_data.g.dart` | Çoxdilli mətnlər (ARB mənbəyi) |
 | `theme/app_theme.dart` | Material 3 tema |
 | `home_screen.dart`, `stock_screen.dart`, `entry_form.dart` | Ana səhifə, stok (bu həftə/bu ay/keçən ay/iki tarix), qeyd forması |
 | `history_screen.dart`, `history_service.dart` | Qeyd tarixçəsi, əks etdirmə (səbəblə), audit, Excel ixracı |
-| `report_screen.dart`, `charts_screen.dart` | Aylıq hesabat + qrafiklər (`fl_chart`) |
+| `report_screen.dart`, `charts_screen.dart` | Aylıq hesabat + qrafiklər (`fl_chart`; N5: stok kartları, qrafik və Excel eyni satış mənbəyindən) |
 | `workers_screen.dart`, `manager_reports_screen.dart`, `returns_screen.dart`, `prices_screen.dart` | Menecer ekranları |
 | `stock_request_screen.dart`, `stock_request_service.dart`, `notifications_screen.dart` | Stok tələbləri və bildirişlər |
 | `profile_screen.dart`, `edit_profile_screen.dart`, `settings_screen.dart`, `info_screens.dart` | Profil, parametrlər, məlumat ekranları |
