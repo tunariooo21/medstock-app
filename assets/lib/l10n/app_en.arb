@@ -418,5 +418,6 @@
   "Həkimlərin yazdığı resept sayı": "Number of prescriptions written by doctors",
   "Aktiv həkim yoxdur": "No active doctors",
   "Bu dövr üçün satış yoxdur": "No sales for this period",
-  "Bu ay satış yoxdur": "No sales this month"
+  "Bu ay satış yoxdur": "No sales this month",
+  "Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin": "Too many login attempts, please wait 3 minutes"
 }
