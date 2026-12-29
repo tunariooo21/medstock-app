@@ -36,8 +36,29 @@ class AppTheme {
     Color(0xFFD65B8E),
   ];
 
-  static Color dermanRengi(int sira) =>
-      dermanRengleri[sira % dermanRengleri.length];
+  // Altıdan çox dərman olduqda rəng təkrarlanmasın: əlavə sabit rənglər,
+  // ondan sonrası üçün qızıl bucaqla ayrılan çalar.
+  static const List<Color> _elaveDermanRengleri = [
+    Color(0xFF0E9AA7),
+    Color(0xFF4F5BD5),
+    Color(0xFFA847C7),
+    Color(0xFFD6453D),
+    Color(0xFF7A8B1E),
+    Color(0xFF2F7F5B),
+  ];
+
+  /// Hər `sira` üçün fərqli, sabit rəng. Palette dövr etmir.
+  static Color dermanRengi(int sira) {
+    final i = sira < 0 ? 0 : sira;
+    if (i < dermanRengleri.length) return dermanRengleri[i];
+    final elave = i - dermanRengleri.length;
+    if (elave < _elaveDermanRengleri.length) {
+      return _elaveDermanRengleri[elave];
+    }
+    final hue =
+        ((elave - _elaveDermanRengleri.length + 1) * 137.508) % 360;
+    return HSLColor.fromAHSL(1, hue, 0.65, 0.45).toColor();
+  }
 
   // Rejim-əsaslı rənglər — qaranlıq rejimdə düzgün dəyər verir.
   // Yalnız build() və ya context-in olduğu yerdə istifadə edin.

@@ -14,10 +14,10 @@ Tətbiq bazaya birbaşa qoşulmur, yalnız HTTPS/JSON API ilə danışır.
 
 ## Versiya və uyğunluq
 
-- Cari buraxılış: **tətbiq v1.1.0** (git tag `v1.1.0`; `pubspec.yaml`: `1.1.0+2`)
-- Uyğun server: **API v1.1.0** (git tag `v1.1.0`) — <https://github.com/tunariooo21/medstock-api>
-- **Tətbiq v1.1.0 ↔ API v1.1.0** birlikdə işləyir. Köhnə tətbiq v1.0.0 bu API ilə əsas funksiyalar üzrə işləyir, lakin N3–N5 dəyişikliklərinin tam görünüşü üçün tətbiqi də v1.1.0-a yeniləyin.
-- APK: GitHub Release `v1.1.0` → <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
+- Cari buraxılış: **tətbiq v1.1.1** (git tag `v1.1.1`; `pubspec.yaml`: `1.1.1+3`)
+- Uyğun server: **API v1.1.1** (git tag `v1.1.1`) — <https://github.com/tunariooo21/medstock-api>
+- **Tətbiq v1.1.1 ↔ API v1.1.1** birlikdə işləyir. Köhnə tətbiq v1.1.0 bu API ilə əsas funksiyalar üzrə işləyir, lakin nümayəndə təcridi, dərman rənglərinin unikallığı və düzəldilmiş Excel izahı üçün tətbiqi də v1.1.1-ə yeniləyin.
+- APK: GitHub Release `v1.1.1` → <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
 - Layihənin ümumi təsviri: <https://github.com/tunariooo21/medstock> (orada yalnız README qalıb)
 
 ## Tələblər
@@ -73,7 +73,7 @@ APK nəticəsi: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ```powershell
 flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər (error yoxdur)
-flutter test      # 31 test: admin_refresh (N3), localization_theme, stock_request, state_n4 (N4)
+flutter test      # 32 test: admin_refresh (N3), localization_theme (dərman rəngi unikallığı daxil), stock_request, state_n4 (N4)
 ```
 
 Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avtomatik də işləyir.
@@ -88,6 +88,20 @@ Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avto
 - `lib/api_client.dart`, `lib/auth_service.dart` — şəbəkə xətaları oflayn sayılır;
   5xx, 422 və naməlum texniki xətalar ümumi yerli mətnlə göstərilir (status kodu, stack trace
   və s. istifadəçiyə çıxmır). Backend `detail` mətni yalnız `L10n.bilinir` siyahısındadırsa göstərilir.
+
+## v1.1.1 dəyişiklikləri: rənglər, tarixçə və məlumatlar
+
+- **Dərman rəngləri (`lib/theme/app_theme.dart`):** `AppTheme.dermanRengi(sira)` artıq
+  palette (6 rəng) dövr etmir; 12 dərmana qədər sabit fərqli rənglər, ondan sonrası üçün
+  qızıl bucaqla (`137.508°`) ayrılan unikal çalar qaytarır. Server `sira`-nı aktiv
+  dərmanlar üzrə ardıcıl verir, ona görə iki fərqli dərman eyni rəngdə görünmür.
+- **Tarixçə təcridi:** nümayəndə tarixçədə yalnız öz qeydlərini və ümumi daxilolmaları
+  görür; eyni regiondakı başqa nümayəndənin adı/fəaliyyəti görünmür. Excel ixracı region
+  üzrə bütün satışları göstərir (ad yoxdur) və izah mətni buna uyğun dəqiqləşdirildi
+  (`satis_excel_izah`, az/en/ru).
+- **Canlı baza:** 6 real istifadəçi qalıb, müvəqqəti test hesabları silinib; sentyabr–dekabr
+  2026 hərəkət/reseptlər yenidən qurulub, bütün nümayəndə hesabatları `qaralama`
+  statusundadır (heç biri göndərilməyib).
 
 ## Dillər (ARB)
 

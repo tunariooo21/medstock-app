@@ -109,6 +109,15 @@ void main() {
     }
   });
 
+  test('Medicine colors never repeat across medicines', () {
+    final colors = [for (var i = 0; i < 40; i++) AppTheme.dermanRengi(i)];
+    expect(colors.toSet().length, colors.length);
+    for (var i = 0; i < AppTheme.dermanRengleri.length; i++) {
+      expect(AppTheme.dermanRengi(i), AppTheme.dermanRengleri[i]);
+    }
+    expect(AppTheme.dermanRengi(-1), AppTheme.dermanRengleri[0]);
+  });
+
   testWidgets('Settings switch language immediately and retain route', (
     tester,
   ) async {
