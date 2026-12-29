@@ -171,10 +171,12 @@ class _Kartlar extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
-        _Kart(
-          basliq: t('Ümumi göstəricilər'),
-          child: UmumiGostericiler(dermanlar: x.dermanlar),
-        ),
+        // Nümayəndədə bu kart ana səhifənin ən altına köçürülüb; menecerdə qalır.
+        if (menecer)
+          _Kart(
+            basliq: t('Ümumi göstəricilər'),
+            child: UmumiGostericiler(dermanlar: x.dermanlar),
+          ),
         _Kart(
           basliq: t('Dərman üzrə'),
           child: _SutunQrafiki(

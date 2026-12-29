@@ -200,107 +200,165 @@ void main() {
     }, () => client);
   });
 
-  testWidgets('Representative home shows the general indicators card on top', (
+  testWidgets('Representative charts no longer shows the indicators card', (
     tester,
   ) async {
     final ay = cariAy();
     final client = MockClient((request) async {
-      switch (request.url.path) {
-        case '/regions':
-          return jsonResponse([
-            {'id': 1, 'ad': 'Region A'},
-          ]);
-        case '/stock':
-          return jsonResponse({
-            'ay': ay,
-            'cari_ay': true,
-            'asagi_hedd': 20,
-            'cemi': [
-              {
-                'medicine_id': 1,
-                'ad': 'Derman A',
-                'sira': 0,
-                'qaliq': 10,
-                'satilib': 3,
-                'resept': 4,
-              },
-            ],
-            'noqteler': [],
-          });
-        case '/reports/summary':
-          expect(request.url.queryParameters['month'], ay);
-          return jsonResponse({
-            'ay': ay,
-            'cemi': 25,
-            'evvelki_cemi': 15,
-            'dermanlar': [
-              {
-                'id': 1,
-                'ad': 'Derman A',
-                'sira': 0,
-                'cemi': 20,
-                'evvelki_ay': 10,
-                'ferq_faiz': 100.0,
-              },
-              {
-                'id': 2,
-                'ad': 'Derman B',
-                'sira': 1,
-                'cemi': 5,
-                'evvelki_ay': 10,
-                'ferq_faiz': -50.0,
-              },
-            ],
-            'hekimler': [],
-            'son_6_ay': [
-              {'ay': ay, 'cemi': 25},
-            ],
-          });
-        default:
-          throw StateError('Unexpected request: ${request.url.path}');
+      if (request.url.path == '/regions') {
+        return jsonResponse([
+          {'id': 1, 'ad': 'Region A'},
+        ]);
       }
+      if (request.url.path == '/reports/summary') {
+        return jsonResponse({
+          'ay': ay,
+          'cemi': 20,
+          'evvelki_cemi': 10,
+          'dermanlar': [
+            {
+              'id': 1,
+              'ad': 'Derman A',
+              'sira': 0,
+              'cemi': 20,
+              'evvelki_ay': 10,
+              'ferq_faiz': 100.0,
+            },
+          ],
+          'hekimler': [],
+          'son_6_ay': [
+            {'ay': ay, 'cemi': 20},
+          ],
+        });
+      }
+      throw StateError('Unexpected request: ${request.url.path}');
     });
     await http.runWithClient(() async {
       await tester.pumpWidget(
         MaterialApp(
           theme: AppTheme.light(),
-          home: const Scaffold(body: AnaSehife(ad: 'Tunar')),
+          home: const Scaffold(body: QrafiklerEkrani()),
         ),
       );
       await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text(t('Ümumi göstəricilər')),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      final kart = find.ancestor(
-        of: find.text(t('Ümumi göstəricilər')),
-        matching: find.byType(Card),
-      );
-      expect(kart, findsOneWidget);
-      expect(find.descendant(of: kart, matching: find.text('Derman A')), findsOneWidget);
-      expect(find.descendant(of: kart, matching: find.text('Derman B')), findsOneWidget);
-      expect(
-        find.descendant(of: kart, matching: find.text(faizGoster(100))),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: kart, matching: find.text(faizGoster(50))),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: kart, matching: find.byIcon(Icons.arrow_upward)),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(of: kart, matching: find.byIcon(Icons.arrow_downward)),
-        findsOneWidget,
-      );
+      expect(find.text(t('Ümumi göstəricilər')), findsNothing);
+      expect(find.text(t('Dərman üzrə')), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());
     }, () => client);
   });
+
+  testWidgets(
+    'Representative home shows the general indicators card at the end',
+    (tester) async {
+      final ay = cariAy();
+      final client = MockClient((request) async {
+        switch (request.url.path) {
+          case '/regions':
+            return jsonResponse([
+              {'id': 1, 'ad': 'Region A'},
+            ]);
+          case '/stock':
+            return jsonResponse({
+              'ay': ay,
+              'cari_ay': true,
+              'asagi_hedd': 20,
+              'cemi': [
+                {
+                  'medicine_id': 1,
+                  'ad': 'Derman A',
+                  'sira': 0,
+                  'qaliq': 10,
+                  'satilib': 3,
+                  'resept': 4,
+                },
+              ],
+              'noqteler': [],
+            });
+          case '/reports/summary':
+            expect(request.url.queryParameters['month'], ay);
+            return jsonResponse({
+              'ay': ay,
+              'cemi': 25,
+              'evvelki_cemi': 15,
+              'dermanlar': [
+                {
+                  'id': 1,
+                  'ad': 'Derman A',
+                  'sira': 0,
+                  'cemi': 20,
+                  'evvelki_ay': 10,
+                  'ferq_faiz': 100.0,
+                },
+                {
+                  'id': 2,
+                  'ad': 'Derman B',
+                  'sira': 1,
+                  'cemi': 5,
+                  'evvelki_ay': 10,
+                  'ferq_faiz': -50.0,
+                },
+              ],
+              'hekimler': [],
+              'son_6_ay': [
+                {'ay': ay, 'cemi': 25},
+              ],
+            });
+          default:
+            throw StateError('Unexpected request: ${request.url.path}');
+        }
+      });
+      await http.runWithClient(() async {
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light(),
+            home: const Scaffold(body: AnaSehife(ad: 'Tunar')),
+          ),
+        );
+        await tester.pumpAndSettle();
+        await tester.scrollUntilVisible(
+          find.text(t('Ümumi göstəricilər')),
+          300,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        final kart = find.ancestor(
+          of: find.text(t('Ümumi göstəricilər')),
+          matching: find.byType(Card),
+        );
+        expect(kart, findsOneWidget);
+        expect(
+          find.descendant(of: kart, matching: find.text('Derman A')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: kart, matching: find.text('Derman B')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: kart, matching: find.text(faizGoster(100))),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: kart, matching: find.text(faizGoster(50))),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(of: kart, matching: find.byIcon(Icons.arrow_upward)),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: kart,
+            matching: find.byIcon(Icons.arrow_downward),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+        await tester.pumpWidget(const SizedBox.shrink());
+      }, () => client);
+    },
+  );
 
   testWidgets('Workers list hides the trailing prescription count', (
     tester,
@@ -442,14 +500,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      expect(
-        find.text('${t('Menecerin şərhi')}: Düzəliş et'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('${t('hesabat')} · ${ayAdi(ay)}'),
-        findsOneWidget,
-      );
+      expect(find.text('${t('Menecerin şərhi')}: Düzəliş et'), findsOneWidget);
+      expect(find.text('${t('hesabat')} · ${ayAdi(ay)}'), findsOneWidget);
       await tester.tap(find.byType(ListTile));
       await tester.pumpAndSettle();
       expect(read, isTrue);

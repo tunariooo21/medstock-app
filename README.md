@@ -73,7 +73,7 @@ APK nəticəsi: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ```powershell
 flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər (error yoxdur)
-flutter test      # 40 test: admin_refresh (N3), localization_theme, stock_request, state_n4 (N4), v112_fixes (v1.1.2)
+flutter test      # 41 test: admin_refresh (N3), localization_theme, stock_request, state_n4 (N4), v112_fixes (v1.1.2)
 ```
 
 Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avtomatik də işləyir.
@@ -103,7 +103,8 @@ Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avto
 - **"Ümumi göstəricilər" kartı:** dərman kartları (cəmi say + keçən aya nisbətən faiz
   dəyişməsi oxu) qrafiklər ekranından çıxarılıb nümayəndənin ana səhifəsinin **ən altına**
   köçürülüb (`lib/widgets/umumi_gostericiler.dart`, `AnaServisi.yukle` `/reports/summary`
-  çağırır). Menecer ana səhifəsində bu kart yoxdur.
+  çağırır); nümayəndənin qrafiklər ekranında artıq göstərilmir. Menecer ana səhifəsində
+  bu kart yoxdur, menecerin qrafiklər ekranında isə qalır.
 - **Menecerin "İşçilər" siyahısı:** göndərilmiş hesabatın sağındakı "517 Resept" sayı
   artıq göstərilmir (status nişanı qalır).
 - **Hesabatın geri qaytarılması bildirişi:** menecerin şərhi nümayəndəyə **bildiriş**
