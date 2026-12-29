@@ -75,9 +75,29 @@ class AuthService {
     return ehtiyat;
   }
 
-  static AuthException _aglantiXetasi() {
-    InternetVeziyyeti.qeydEt(true);
-    return AuthException(t('İnternet bağlantısı yoxdur'), oflayn: true);
+  /// Şəbəkə səviyyəsində sorğu alınmadıqda "İnternet bağlantısı yoxdur"
+  /// demirik: brauzerdə CORS/soyuq başlanğıc da eyni XHR xətası kimi görünür.
+  /// Bir dəfə dərhal təkrar yoxlanılır, sonra neytral mesaj göstərilir.
+  static AuthException _serverElaqesiz() =>
+      AuthException(t('Serverlə əlaqə qurulmadı'));
+
+  static Future<http.Response> _loginPost(String login, String parol) async {
+    for (var cehd = 0; cehd < 2; cehd++) {
+      try {
+        return await http
+            .post(
+              Uri.parse('$baseUrl/auth/login'),
+              headers: {'Content-Type': 'application/json'},
+              body: jsonEncode({'login': login, 'parol': parol}),
+            )
+            .timeout(_limit);
+      } on TimeoutException {
+        throw AuthException(t('Server oyanır, bir az gözləyin…'));
+      } catch (_) {
+        if (cehd == 1) throw _serverElaqesiz();
+      }
+    }
+    throw _serverElaqesiz();
   }
 
   static Future<Session> _sessiyaAl(String token) async {
@@ -88,9 +108,9 @@ class AuthService {
           .get(Uri.parse('$baseUrl/me'), headers: _basliqlar(token))
           .timeout(_limit);
     } on TimeoutException {
-      throw AuthException(t('Serverlə əlaqə qurulmadı'));
+      throw AuthException(t('Server oyanır, bir az gözləyin…'));
     } catch (_) {
-      throw _aglantiXetasi();
+      throw _serverElaqesiz();
     }
     InternetVeziyyeti.qeydEt(false);
     if (me.statusCode == 200) {
@@ -104,20 +124,7 @@ class AuthService {
   }
 
   static Future<Session> login(String login, String parol) async {
-    final http.Response res;
-    try {
-      res = await http
-          .post(
-            Uri.parse('$baseUrl/auth/login'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'login': login, 'parol': parol}),
-          )
-          .timeout(_limit);
-    } on TimeoutException {
-      throw AuthException(t('Serverlə əlaqə qurulmadı'));
-    } catch (_) {
-      throw _aglantiXetasi();
-    }
+    final res = await _loginPost(login, parol);
     InternetVeziyyeti.qeydEt(false);
     if (res.statusCode == 401) {
       throw AuthException(t('Login və ya şifrə yanlışdır'));
@@ -176,9 +183,9 @@ class AuthService {
           )
           .timeout(_limit);
     } on TimeoutException {
-      throw AuthException(t('Serverlə əlaqə qurulmadı'));
+      throw AuthException(t('Server oyanır, bir az gözləyin…'));
     } catch (_) {
-      throw _aglantiXetasi();
+      throw _serverElaqesiz();
     }
     InternetVeziyyeti.qeydEt(false);
     if (res.statusCode == 200) {

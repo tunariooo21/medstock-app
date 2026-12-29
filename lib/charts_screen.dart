@@ -11,6 +11,7 @@ import 'summary_models.dart';
 import 'summary_service.dart';
 import 'theme/app_theme.dart';
 import 'widgets/state_widgets.dart';
+import 'widgets/umumi_gostericiler.dart';
 
 String _qisaAy(String ay) => L10n.qisaAyAdi(ay);
 
@@ -167,13 +168,12 @@ class _Kartlar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final x = xulase;
-    final esas = Theme.of(context).colorScheme.primary;
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),
       children: [
         _Kart(
           basliq: t('Ümumi göstəricilər'),
-          child: _UmumiGostericiler(dermanlar: x.dermanlar),
+          child: UmumiGostericiler(dermanlar: x.dermanlar),
         ),
         _Kart(
           basliq: t('Dərman üzrə'),
@@ -207,8 +207,12 @@ class _Kartlar extends StatelessWidget {
             basliq: t('Regionlar üzrə'),
             child: _SutunQrafiki(
               dilimler: [
-                for (final r in x.regionlar!.take(6))
-                  _Dilim(r.ad, r.cemi, esas),
+                for (var i = 0; i < x.regionlar!.length && i < 6; i++)
+                  _Dilim(
+                    x.regionlar![i].ad,
+                    x.regionlar![i].cemi,
+                    AppTheme.dermanRengi(i),
+                  ),
               ],
             ),
           ),
@@ -237,9 +241,8 @@ class _Kart extends StatelessWidget {
               const SizedBox(height: 2),
               Text(
                 altYazi!,
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppTheme.kicik(context),
-                ),
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: AppTheme.kicik(context)),
               ),
             ],
             const SizedBox(height: 12),
@@ -280,115 +283,7 @@ class _Efsane extends StatelessWidget {
   }
 }
 
-// ---------- 1. Ümumi göstəricilər ----------
-
-class _UmumiGostericiler extends StatelessWidget {
-  final List<DermanXulase> dermanlar;
-  const _UmumiGostericiler({required this.dermanlar});
-
-  @override
-  Widget build(BuildContext context) {
-    if (dermanlar.isEmpty) return Text(t('Dərman yoxdur'));
-    return LayoutBuilder(
-      builder: (context, c) {
-        final n = math.min(dermanlar.length, 3);
-        final eni = (c.maxWidth - 8 * (n - 1)) / n - 0.01;
-        return Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final d in dermanlar)
-              SizedBox(
-                width: eni,
-                child: _Gosterici(d: d),
-              ),
-          ],
-        );
-      },
-    );
-  }
-}
-
-class _Gosterici extends StatelessWidget {
-  final DermanXulase d;
-  const _Gosterici({required this.d});
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final tema = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 10,
-                height: 10,
-                decoration: BoxDecoration(
-                  color: AppTheme.dermanRengi(d.sira),
-                  shape: BoxShape.circle,
-                ),
-              ),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  d.ad,
-                  overflow: TextOverflow.ellipsis,
-                  style: tema.bodySmall,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            reqem(d.cemi),
-            style: tema.headlineSmall?.copyWith(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 2),
-          _Ferq(faiz: d.ferqFaiz),
-        ],
-      ),
-    );
-  }
-}
-
-class _Ferq extends StatelessWidget {
-  final double? faiz;
-  const _Ferq({required this.faiz});
-
-  @override
-  Widget build(BuildContext context) {
-    final stil = Theme.of(context).textTheme.bodySmall;
-    final f = faiz;
-    if (f == null) return Text(t('Keçən ay yoxdur'), style: stil);
-    if (f == 0) return Text(t('Dəyişməyib'), style: stil);
-    final artim = f > 0;
-    final reng = artim ? AppTheme.ugur : Colors.red.shade700;
-    return Row(
-      children: [
-        Icon(
-          artim ? Icons.arrow_upward : Icons.arrow_downward,
-          size: 14,
-          color: reng,
-        ),
-        const SizedBox(width: 2),
-        Text(
-          faizGoster(f.abs().round()),
-          style: stil?.copyWith(color: reng, fontWeight: FontWeight.bold),
-        ),
-      ],
-    );
-  }
-}
-
-// ---------- 2. Sütun qrafiki (dərman üzrə, regionlar üzrə) ----------
+// ---------- 1. Sütun qrafiki (dərman üzrə, regionlar üzrə) ----------
 
 class _SutunQrafiki extends StatelessWidget {
   final List<_Dilim> dilimler;
@@ -665,33 +560,36 @@ class _TekZolaqlar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (siyahi.isEmpty) return Text(bosMetn);
-    final reng = Theme.of(context).colorScheme.primary;
     final ilk5 = siyahi.take(5).toList();
     final enCox = math.max(1, ilk5.first.cemi);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        for (final s in ilk5)
+        for (var i = 0; i < ilk5.length; i++)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
                 SizedBox(
                   width: 90,
-                  child: Text(s.ad, overflow: TextOverflow.ellipsis),
+                  child: Text(ilk5[i].ad, overflow: TextOverflow.ellipsis),
                 ),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, c) {
-                      final eni = math.max(4.0, c.maxWidth * s.cemi / enCox);
+                      final eni = math.max(
+                        4.0,
+                        c.maxWidth * ilk5[i].cemi / enCox,
+                      );
                       return Align(
                         alignment: Alignment.centerLeft,
                         child: Container(
+                          key: ValueKey('isci-zolaq-${ilk5[i].id}'),
                           width: eni,
                           height: 16,
                           decoration: BoxDecoration(
-                            color: reng,
+                            color: AppTheme.dermanRengi(i),
                             borderRadius: BorderRadius.circular(4),
                           ),
                         ),
@@ -701,7 +599,7 @@ class _TekZolaqlar extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Text(
-                  reqem(s.cemi),
+                  reqem(ilk5[i].cemi),
                   style: const TextStyle(fontWeight: FontWeight.bold),
                 ),
               ],

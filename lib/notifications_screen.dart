@@ -119,7 +119,28 @@ class _BildirislerEkraniState extends State<BildirislerEkrani> {
     if (_acilir) return;
     _acilir = true;
     try {
-      final h = await StokTalebServisi.detal(b['request_id'] as int);
+      final requestId = b['request_id'] as int?;
+      if (requestId == null) {
+        // Hesabatın geri qaytarılması: menecerin şərhi yalnız burada göstərilir.
+        await StokTalebServisi.oxu(b['id'] as int);
+        if (!mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: Text(t('hesabat')),
+            content: Text('${t('Menecerin şərhi')}: ${b['message'] ?? ''}'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(t('bagla')),
+              ),
+            ],
+          ),
+        );
+        if (mounted) setState(() => _acar++);
+        return;
+      }
+      final h = await StokTalebServisi.detal(requestId);
       await StokTalebServisi.oxu(b['id'] as int);
       if (!mounted) return;
       await Navigator.of(context).push(
@@ -164,36 +185,50 @@ class _BildirislerEkraniState extends State<BildirislerEkrani> {
                   ),
                 ),
               for (final b in items)
-                Card(
-                  child: ListTile(
-                    leading: Icon(
-                      b['kind'] == 'submitted'
-                          ? Icons.inventory_2_outlined
-                          : b['kind'] == 'gozleyir'
-                          ? Icons.schedule
-                          : Icons.check_circle_outline,
-                      color: b['kind'] == 'submitted'
-                          ? AppTheme.bitib
-                          : b['kind'] == 'gozleyir'
-                          ? AppTheme.azQalib
-                          : AppTheme.ugur,
-                    ),
-                    title: Text(
-                      b['kind'] == 'submitted'
-                          ? t('stok_telebi')
-                          : talebStatusAdi(b['kind'] as String),
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    subtitle: Text(
-                      '${b['user_ad']} · ${t('stok_telebi')} #${b['request_id']}\n${b['kind'] == 'submitted' ? t('stok_telebi_bildiris_metni') : talebStatusAdi(b['kind'] as String)}',
-                    ),
-                    trailing: Icon(
-                      Icons.circle,
-                      size: 10,
-                      color: Theme.of(context).colorScheme.primary,
-                    ),
-                    onTap: () => _ac(b),
-                  ),
+                Builder(
+                  builder: (context) {
+                    final kind = b['kind'] as String? ?? '';
+                    final hesabatGeri = kind == 'hesabat_geri';
+                    return Card(
+                      child: ListTile(
+                        leading: Icon(
+                          hesabatGeri
+                              ? Icons.assignment_return_outlined
+                              : kind == 'submitted'
+                              ? Icons.inventory_2_outlined
+                              : kind == 'gozleyir'
+                              ? Icons.schedule
+                              : Icons.check_circle_outline,
+                          color: hesabatGeri
+                              ? AppTheme.azQalib
+                              : kind == 'submitted'
+                              ? AppTheme.bitib
+                              : kind == 'gozleyir'
+                              ? AppTheme.azQalib
+                              : AppTheme.ugur,
+                        ),
+                        title: Text(
+                          hesabatGeri
+                              ? '${t('hesabat')} · ${ayAdi(b['ay'] as String? ?? '')}'
+                              : kind == 'submitted'
+                              ? t('stok_telebi')
+                              : talebStatusAdi(kind),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        ),
+                        subtitle: Text(
+                          hesabatGeri
+                              ? '${t('Menecerin şərhi')}: ${b['message'] ?? ''}'
+                              : '${b['user_ad']} · ${t('stok_telebi')} #${b['request_id']}\n${kind == 'submitted' ? t('stok_telebi_bildiris_metni') : talebStatusAdi(kind)}',
+                        ),
+                        trailing: Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
+                        onTap: () => _ac(b),
+                      ),
+                    );
+                  },
                 ),
             ],
           ),

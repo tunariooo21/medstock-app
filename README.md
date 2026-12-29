@@ -14,10 +14,10 @@ Tətbiq bazaya birbaşa qoşulmur, yalnız HTTPS/JSON API ilə danışır.
 
 ## Versiya və uyğunluq
 
-- Cari buraxılış: **tətbiq v1.1.1** (git tag `v1.1.1`; `pubspec.yaml`: `1.1.1+3`)
-- Uyğun server: **API v1.1.1** (git tag `v1.1.1`) — <https://github.com/tunariooo21/medstock-api>
-- **Tətbiq v1.1.1 ↔ API v1.1.1** birlikdə işləyir. Köhnə tətbiq v1.1.0 bu API ilə əsas funksiyalar üzrə işləyir, lakin nümayəndə təcridi, dərman rənglərinin unikallığı və düzəldilmiş Excel izahı üçün tətbiqi də v1.1.1-ə yeniləyin.
-- APK: GitHub Release `v1.1.1` → <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
+- Cari buraxılış: **tətbiq v1.1.2** (git tag `v1.1.2`; `pubspec.yaml`: `1.1.2+4`)
+- Uyğun server: **API v1.1.2** (git tag `v1.1.2`) — <https://github.com/tunariooo21/medstock-api>
+- **Tətbiq v1.1.2 ↔ API v1.1.2** birlikdə işləyir. Köhnə tətbiq v1.1.1 bu API ilə əsas funksiyalar üzrə işləyir, lakin "Ümumi göstəricilər" kartı, işçilər qrafikində fərqli rənglər, 3 dəqiqəlik giriş bloku mesajı və hesabat şərhinin bildiriş kimi görünməsi üçün tətbiqi də v1.1.2-yə yeniləyin.
+- APK: GitHub Release `v1.1.2` → <https://github.com/tunariooo21/medstock-app/releases/latest/download/MedStock.apk>
 - Layihənin ümumi təsviri: <https://github.com/tunariooo21/medstock> (orada yalnız README qalıb)
 
 ## Tələblər
@@ -73,7 +73,7 @@ APK nəticəsi: `build/app/outputs/flutter-apk/app-release.apk`.
 
 ```powershell
 flutter analyze   # yalnız Flutter 3.50-nin material_ui 'info' xəbərdarlıqları ola bilər (error yoxdur)
-flutter test      # 32 test: admin_refresh (N3), localization_theme (dərman rəngi unikallığı daxil), stock_request, state_n4 (N4)
+flutter test      # 40 test: admin_refresh (N3), localization_theme, stock_request, state_n4 (N4), v112_fixes (v1.1.2)
 ```
 
 Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avtomatik də işləyir.
@@ -88,6 +88,28 @@ Bu yoxlamalar `.github/workflows/flutter.yml` vasitəsilə hər push/PR-də avto
 - `lib/api_client.dart`, `lib/auth_service.dart` — şəbəkə xətaları oflayn sayılır;
   5xx, 422 və naməlum texniki xətalar ümumi yerli mətnlə göstərilir (status kodu, stack trace
   və s. istifadəçiyə çıxmır). Backend `detail` mətni yalnız `L10n.bilinir` siyahısındadırsa göstərilir.
+
+## v1.1.2 dəyişiklikləri: rənglər, göstəricilər, giriş və bildiriş
+
+- **İşçilər qrafiki (menecer → Hesabatlar):** "İşçilər üzrə" zolaqlarının hər biri artıq
+  fərqli rəngdədir (`AppTheme.dermanRengi(i)`); "Regionlar üzrə" sütunları da fərqli
+  rənglərlə göstərilir.
+- **Giriş bloku (N1):** 5 səhv paroldan sonra giriş ekranında
+  "Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin" mesajı göstərilir (az/en/ru).
+- **Giriş ekranı və internet mesajı:** şəbəkə/CORS xətası zamanı bir dəfə avtomatik
+  təkrar yoxlanılır və səhvən "İnternet bağlantısı yoxdur" demir; "Serverlə əlaqə
+  qurulmadı" və ya "Server oyanır, bir az gözləyin…" göstərilir. Giriş uğurlu olduqda
+  oflayn siqnalı sıfırlanır. Backend də GitHub Pages origin-inə CORS icazəsi verir.
+- **"Ümumi göstəricilər" kartı:** dərman kartları (cəmi say + keçən aya nisbətən faiz
+  dəyişməsi oxu) qrafiklər ekranından çıxarılıb nümayəndənin ana səhifəsinin **ən altına**
+  köçürülüb (`lib/widgets/umumi_gostericiler.dart`, `AnaServisi.yukle` `/reports/summary`
+  çağırır). Menecer ana səhifəsində bu kart yoxdur.
+- **Menecerin "İşçilər" siyahısı:** göndərilmiş hesabatın sağındakı "517 Resept" sayı
+  artıq göstərilmir (status nişanı qalır).
+- **Hesabatın geri qaytarılması bildirişi:** menecerin şərhi nümayəndəyə **bildiriş**
+  kimi düşür (Bildirişlər → "Hesabat · <ay>" / "Menecerin şərhi: ..."); nümayəndənin
+  hesabat ekranından və menecerin işçi detallarından "Menecerin şərhi / Sənin şərhin"
+  blokları çıxarılıb. Şərh yalnız bildirişdə göstərilir.
 
 ## v1.1.1 dəyişiklikləri: rənglər, tarixçə və məlumatlar
 
@@ -130,6 +152,7 @@ dart run tool/arb_gen.dart   # lib/arb_data.g.dart faylını yaradır
 | `main.dart`, `home_shell.dart` | Giriş nöqtəsi (`az` locale default), rol üzrə alt naviqasiya |
 | `api_config.dart`, `api_client.dart`, `format.dart`, `internet_veziyyeti.dart` | API ünvanı, JWT/sorğu emalı (oflayn aşkarlanması daxil), tarix/rəqəm formatı |
 | `widgets/state_widgets.dart` | N4: yüklənmə / server oyanır / boşdur / xəta + yenidən cəhd / oflayn zolaq komponentləri |
+| `widgets/umumi_gostericiler.dart` | "Ümumi göstəricilər" kartı: dərman üzrə cəmi + faiz dəyişməsi (ana səhifə və qrafiklər) |
 | `app_state.dart` | Dil və qaranlıq rejim vəziyyəti (`SharedPreferences`) |
 | `auth_service.dart`, `login_screen.dart` | Yalnız giriş (qeydiyyat və şifrə bərpası yoxdur) |
 | `l10n.dart`, `l10n/app_*.arb`, `arb_data.g.dart` | Çoxdilli mətnlər (ARB mənbəyi) |

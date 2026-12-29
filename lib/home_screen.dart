@@ -5,8 +5,10 @@ import 'format.dart';
 import 'home_service.dart';
 import 'l10n.dart';
 import 'stock_request_service.dart';
+import 'summary_models.dart';
 import 'theme/app_theme.dart';
 import 'widgets/state_widgets.dart';
+import 'widgets/umumi_gostericiler.dart';
 
 class AnaSehife extends StatefulWidget {
   final bool menecer;
@@ -88,6 +90,8 @@ class _AnaSehifeState extends State<AnaSehife> with WidgetsBindingObserver {
             _DermanKarti(m: m),
             const SizedBox(height: 16),
             if (widget.menecer) _RegionQrafiki(m: m),
+            if (!widget.menecer && m.umumiDermanlar.isNotEmpty)
+              _UmumiKarti(dermanlar: m.umumiDermanlar),
           ],
         ),
       ),
@@ -463,6 +467,31 @@ class _DermanKarti extends StatelessWidget {
                   ],
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UmumiKarti extends StatelessWidget {
+  final List<DermanXulase> dermanlar;
+  const _UmumiKarti({required this.dermanlar});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              t('Ümumi göstəricilər'),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 12),
+            UmumiGostericiler(dermanlar: dermanlar),
           ],
         ),
       ),

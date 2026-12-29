@@ -177,19 +177,6 @@ class _HesabatFormaState extends State<_HesabatForma> {
               ),
             ],
           ),
-          if (_hesabat.status == 'geri_qaytarildi' &&
-              (_hesabat.serh ?? '').isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: scheme.secondaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Text('${t('Menecerin şərhi')}: ${_hesabat.serh}'),
-            ),
-          ],
           if (!_hesabat.redakteOlunaBiler) ...[
             const SizedBox(height: 8),
             Text(t('Bu hesabat artıq dəyişdirilə bilməz.')),

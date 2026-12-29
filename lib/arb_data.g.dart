@@ -371,6 +371,7 @@ const Map<String, String> arbAz = <String, String>{
   'Aktiv həkim yoxdur': 'Aktiv həkim yoxdur',
   'Bu dövr üçün satış yoxdur': 'Bu dövr üçün satış yoxdur',
   'Bu ay satış yoxdur': 'Bu ay satış yoxdur',
+  'Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin': 'Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin',
 };
 
 const Map<String, String> arbEn = <String, String>{
@@ -742,6 +743,7 @@ const Map<String, String> arbEn = <String, String>{
   'Aktiv həkim yoxdur': 'No active doctors',
   'Bu dövr üçün satış yoxdur': 'No sales for this period',
   'Bu ay satış yoxdur': 'No sales this month',
+  'Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin': 'Too many login attempts, please wait 3 minutes',
 };
 
 const Map<String, String> arbRu = <String, String>{
@@ -1113,5 +1115,6 @@ const Map<String, String> arbRu = <String, String>{
   'Aktiv həkim yoxdur': 'Нет активных врачей',
   'Bu dövr üçün satış yoxdur': 'За этот период продаж нет',
   'Bu ay satış yoxdur': 'В этом месяце продаж нет',
+  'Çox giriş cəhdi, zəhmət olmasa 3 dəqiqə gözləyin': 'Слишком много попыток входа, пожалуйста, подождите 3 минуты',
 };
 

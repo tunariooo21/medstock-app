@@ -1,6 +1,8 @@
 import 'api_client.dart';
 import 'manager_service.dart';
 import 'stock_models.dart';
+import 'summary_models.dart';
+import 'summary_service.dart';
 
 String cariAy() {
   final d = DateTime.now();
@@ -42,6 +44,9 @@ class AnaMelumat {
   final List<RegionCemi> regionlar;
   final int? geriQaytarma; // yalnız menecer
   final List<DiqqetSiyahi> diqqet; // aşağı stoklar, yalnız nümayəndə
+  // "Ümumi göstəricilər" kartı üçün: dərman üzrə cəmi + keçən aya nisbətən faiz
+  // (yalnız nümayəndədə doldurulur).
+  final List<DermanXulase> umumiDermanlar;
 
   const AnaMelumat({
     required this.ay,
@@ -49,6 +54,7 @@ class AnaMelumat {
     required this.regionlar,
     required this.geriQaytarma,
     required this.diqqet,
+    this.umumiDermanlar = const [],
   });
 
   int get qaliq => regionlar.fold(0, (a, r) => a + r.qaliq);
@@ -117,6 +123,14 @@ class AnaServisi {
     if (menecer) {
       geri = (await MenecerServisi.geriQaytarmalar(ay)).cemi;
     }
+    var umumi = const <DermanXulase>[];
+    if (!menecer) {
+      try {
+        umumi = (await XulaseServisi.yukle(ay, null)).dermanlar;
+      } catch (_) {
+        // Ümumi göstəricilər gəlməsə də ana səhifə işləməyə davam edir.
+      }
+    }
 
     return AnaMelumat(
       ay: ay,
@@ -125,6 +139,7 @@ class AnaServisi {
       regionlar: regionlar,
       geriQaytarma: geri,
       diqqet: diqqet,
+      umumiDermanlar: umumi,
     );
   }
 }

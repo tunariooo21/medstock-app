@@ -94,23 +94,6 @@ class _IscilerEkraniState extends State<IscilerEkrani> {
                         alignment: Alignment.centerLeft,
                         child: StatusNisani(status: i.status),
                       ),
-                      trailing: i.cemi == null
-                          ? null
-                          : Column(
-                              mainAxisSize: MainAxisSize.min,
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  reqem(i.cemi!),
-                                  style: Theme.of(context).textTheme.titleLarge
-                                      ?.copyWith(fontWeight: FontWeight.bold),
-                                ),
-                                Text(
-                                  t('resept'),
-                                  style: Theme.of(context).textTheme.bodySmall,
-                                ),
-                              ],
-                            ),
                       onTap: () => _ac(i),
                     ),
                   ),
@@ -263,7 +246,6 @@ class _Detal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     final tema = Theme.of(context).textTheme;
     final dermanXeritesi = {for (final x in d.dermanlar) x.medicineId: x};
 
@@ -276,18 +258,6 @@ class _Detal extends StatelessWidget {
             StatusNisani(status: d.status),
           ],
         ),
-        if (d.status == 'geri_qaytarildi' && (d.serh ?? '').isNotEmpty) ...[
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: scheme.secondaryContainer,
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Text('${t('Sənin şərhin')}: ${d.serh}'),
-          ),
-        ],
         const SizedBox(height: 12),
         Card(
           child: Padding(
