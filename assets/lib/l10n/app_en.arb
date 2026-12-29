@@ -319,7 +319,7 @@
   "Profil yadda saxlanmadı": "Profile could not be saved",
   "satis_excel_basliq": "MedStock sales report",
   "satis_excel_ixrac": "Regional sales Excel",
-  "satis_excel_izah": "Excel shows only your sales across all pharmacies/warehouses in the region. Returns are excluded.",
+  "satis_excel_izah": "Excel shows sales across all pharmacies/warehouses in the region. Returns are excluded.",
   "ay_1": "January",
   "qisa_ay_1": "Jan",
   "ay_2": "February",
